@@ -59,7 +59,7 @@ impl FromStr for EngineSemantic {
             "ScreenWidth" => Ok(Self::ScreenWidth),
             "ScreenHeight" => Ok(Self::ScreenHeight),
             "MainTexture" => Ok(Self::MainTexture),
-            "Color" => Ok(Self::Color)
+            "Color" => Ok(Self::Color),
 
             _ => Err(ShaderSemanticParseError::UnknownEngineSemantic(s.to_owned()))
         }

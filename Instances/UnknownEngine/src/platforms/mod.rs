@@ -6,8 +6,9 @@ mod time;
 #[cfg(test)]
 mod tests;
 
-#[cfg(target_family = "windows")]
 mod window;
+
+mod android;
 
 #[cfg(target_family = "windows")]
 pub(crate) use time::time::get_timestamp;
@@ -15,6 +16,7 @@ pub(crate) use time::time::get_timestamp;
 #[cfg(target_family = "unix")]
 pub(crate) use time::time::get_timestamp;
 
+#[cfg(target_os = "windows")]
 pub(crate) mod windows;
 pub(crate) mod types;
 

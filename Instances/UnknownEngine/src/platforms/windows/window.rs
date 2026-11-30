@@ -59,7 +59,11 @@ impl Platform for Win32Platform {
             }
 
             ShowWindow(hwnd, SW_SHOW);
-            Window::new(hwnd, hdc, true)
+
+            let window = Window::new(hwnd, hdc, true);
+            window.states.set_focus(GetFocus() == hwnd);
+
+            window
         }
     }
 }
@@ -70,9 +74,27 @@ impl EventPump for Window {
             let mut msg = std::mem::zeroed::<MSG>();
 
             while PeekMessageW(&mut msg, null_mut(), 0, 0, PM_REMOVE) != 0 {
-                if msg.message == WM_QUIT {
-                    self.is_running = false;
-                    break;
+                if msg.hwnd == self.hwnd {
+                    match msg.message {
+                        WM_QUIT => {
+                            self.states.set_active(false);
+                            break;
+                        }
+
+                        WM_DESTROY => {
+                            self.states.set_active(false);
+                        }
+
+                        WM_SETFOCUS => {
+                            self.states.set_focus(true);
+                        }
+
+                        WM_KILLFOCUS => {
+                            self.states.set_focus(false);
+                        }
+
+                        _ => {}
+                    }
                 }
 
                 TranslateMessage(&msg);
@@ -82,6 +104,10 @@ impl EventPump for Window {
     }
 
     fn is_running(&self) -> bool {
-        self.is_running
+        self.states.get_active()
+    }
+
+    fn is_focused(&self) -> bool {
+        self.states.get_focus()
     }
 }

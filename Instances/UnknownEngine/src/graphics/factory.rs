@@ -13,11 +13,11 @@ use super::{
 pub struct GraphicsFactory;
 
 impl GraphicsFactory {
-    pub fn create(api: GraphicsAPI, win: Window) -> Box<dyn GraphicsBackend> {
+    pub fn create(api: GraphicsAPI, win: &Window) -> Box<dyn GraphicsBackend> {
         match api {
             GraphicsAPI::OpenGL => {
                 wgl::init(&win);
-                Box::new(GL::new(win))
+                Box::new(GL::new(win.clone()))
             }
 
             GraphicsAPI::Vulkan => {
