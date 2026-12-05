@@ -166,6 +166,9 @@ impl GLFunctions {
         #[cfg(target_os = "windows")]
         let mut ptr = wgl_get_proc_address(name);
 
+        #[cfg(target_os = "android")]
+        let mut ptr = 
+
         let address = ptr as usize;
 
         if address <= 3 || address == usize::MAX { ptr = lib.get_function(name).expect("Failed to load OpenGL function"); }
