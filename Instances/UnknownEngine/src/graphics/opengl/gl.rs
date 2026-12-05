@@ -5,19 +5,20 @@ use std::{
         c_char,
     }
 };
+
 use super::{
-    gdi32,
-    buffers::*,
-    constants::*,
-    mesh::GLMesh,
-    shader::*,
-    functions::GLFunctions
+    buffers::*, constants::*, shader::*,
+    mesh::GLMesh, functions::GLFunctions
 };
+
 use crate::{
     graphics::{
         backend::GraphicsBackend, mesh::*, shader::*,
     }, logger::*, platforms::Window
 };
+
+#[cfg(target_os = "windows")]
+use super::windows::gdi32;
 
 pub struct GL {
     pub(crate) window: Window,

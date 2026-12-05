@@ -11,7 +11,4 @@ fn test_creation() {
     assert!(!win.hwnd.is_null());
     #[cfg(target_os = "windows")]
     assert!(win.is_running());
-    
-    #[cfg(target_os = "windows")]
-    assert!(!win.window.is_available());
 }

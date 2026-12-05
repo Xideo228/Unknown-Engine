@@ -9,7 +9,6 @@ fn main() {
     let settings= WindowSettings::default();
     let mut window = WindowManager::create(settings);
 
-#[cfg(target_os = "windows")]
     let mut renderer = GraphicsFactory::create(GraphicsAPI::OpenGL, &window);
 
 #[cfg(target_os = "windows")]

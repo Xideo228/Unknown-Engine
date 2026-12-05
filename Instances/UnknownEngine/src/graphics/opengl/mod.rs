@@ -1,4 +1,4 @@
-mod windows;
+
 mod constants;
 
 mod mesh;
@@ -7,4 +7,8 @@ mod buffers;
 mod functions;
 
 pub mod gl;
-pub(crate) use windows::*;
+
+#[cfg(target_os = "android")]
+pub mod android;
+#[cfg(target_os = "windows")]
+pub mod windows;

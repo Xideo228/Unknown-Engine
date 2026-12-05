@@ -1,14 +1,15 @@
 use crate::{
     graphics::{
-        GraphicsAPI, GraphicsBackend
+        GraphicsAPI, GraphicsBackend,
+        opengl::gl::GL
     }, platforms::Window
 };
-use super::{
-    opengl::{
-        wgl,
-        gl::*
-    }
-};
+
+#[cfg(target_os = "windows")]
+use super::opengl::windows::*;
+
+#[cfg(target_os = "android")]
+use super::opengl::android::*;
 
 pub struct GraphicsFactory;
 
@@ -16,6 +17,7 @@ impl GraphicsFactory {
     pub fn create(api: GraphicsAPI, win: &Window) -> Box<dyn GraphicsBackend> {
         match api {
             GraphicsAPI::OpenGL => {
+                #[cfg(target_os = "windows")]
                 wgl::init(&win);
                 Box::new(GL::new(win.clone()))
             }

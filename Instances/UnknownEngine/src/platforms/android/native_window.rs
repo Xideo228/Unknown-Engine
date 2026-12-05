@@ -20,6 +20,8 @@ impl NativeWindow {
         Some(Arc::new(Self { handle }))
     }
 
+    pub(crate) fn set_buffers_geometry(&self, format: i32) -> bool { unsafe { ANativeWindow_setBuffersGeometry(
+        self.handle.as_ptr(), 0, 0, format) == 0 }}
     pub(crate) fn as_ptr(&self) -> *mut ANativeWindow { self.handle.as_ptr() }
 }
 
@@ -43,11 +45,6 @@ impl AndroidWindow {
         }
     }
 
-    fn lock(&self) -> MutexGuard<'_, Option<Arc<NativeWindow>>> {
-        self.native_window.lock()
-            .unwrap_or_else(|error| error.into_inner())
-    }
-
     pub(crate) fn set_window(&self, handle: *mut c_void) {
         let Some(window) = (unsafe {
             NativeWindow::acquire(handle)
@@ -65,10 +62,12 @@ impl AndroidWindow {
             .is_some_and(|window| window.as_ptr().cast::<c_void>() == handle) { *current = None; }
     }
 
-    pub(crate) fn clear(&self) {
-        *self.lock() = None;
+    pub(crate) fn clear(&self) { *self.lock() = None; }
+    pub(crate) fn get_window(&self) -> Option<Arc<NativeWindow>> { self.lock().clone() }
+    pub(crate) fn is_available(&self) -> bool { self.lock().is_some() }
+    
+    fn lock(&self) -> MutexGuard<'_, Option<Arc<NativeWindow>>> {
+        self.native_window.lock()
+            .unwrap_or_else(|error| error.into_inner())
     }
-
-    // pub(crate) fn get_window(&self) -> Option<Arc<NativeWindow>> { self.lock().clone() }
-    // pub(crate) fn is_available(&self) -> bool { self.lock().is_some() }
 }

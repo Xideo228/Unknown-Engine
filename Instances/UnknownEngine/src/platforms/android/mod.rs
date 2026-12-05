@@ -3,8 +3,8 @@ mod activity;
 mod lifecycle;
 mod bootstrap;
 mod ffi;
-mod native_window;
 
+pub(crate) mod native_window;
 pub(crate) mod platform;
 pub(crate) mod context;
 
