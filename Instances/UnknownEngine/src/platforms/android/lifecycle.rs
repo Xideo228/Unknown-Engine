@@ -1,25 +1,10 @@
-use std::{
-    ffi::c_void,
-    sync::Arc
-};
+use std::ffi::c_void;
 
 use super::{
     AndroidCommands,
     ffi::ANativeActivity,
-    platform::AndroidPlatformState
+    activity::AndroidActivityState
 };
-
-pub(crate) struct AndroidActivityState {
-    pub(crate) platform: Arc<AndroidPlatformState>
-}
-
-impl AndroidActivityState {
-    pub fn new() -> Self {
-        Self {
-            platform: Arc::new(AndroidPlatformState::new())
-        }
-    }
-}
 
 unsafe fn get_state(activity: *mut ANativeActivity) -> Option<*mut AndroidActivityState> {
     if activity.is_null() { return None; }

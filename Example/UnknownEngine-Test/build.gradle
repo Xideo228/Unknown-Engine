@@ -1,4 +1,3 @@
-
 plugins {
     id 'com.android.application' version '9.4.0'
 }
@@ -21,7 +20,7 @@ android {
         main {
             manifest.srcFile 'android/AndroidManifest.xml'
             jniLibs.srcDirs = [
-                file('../../android/jniLibs')
+                file('./android/jniLibs')
             ]
         }
     }

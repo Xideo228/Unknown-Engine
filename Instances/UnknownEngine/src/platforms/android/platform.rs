@@ -6,17 +6,18 @@ use std::sync::{
     }
 };
 
-use crate::{logger::*, platforms::{
-    EventPump, Window, WindowSettings, android::{
-        AndroidCommands, AndroidEventLoop, ffi::ALOOPER_POLL_ERROR
-    }, platform::Platform, window::State
-}};
-
-use super::{
-    ffi::ANativeActivity,
-    lifecycle::AndroidActivityState,
-    native_window::AndroidWindow
+use crate::{
+    platforms::{
+        EventPump, Window, WindowSettings, 
+        android::{
+            AndroidCommands, AndroidEventLoop,
+            ffi::ALOOPER_POLL_ERROR
+        }, platform::Platform,
+        window::State
+    }
 };
+
+use super::native_window::AndroidWindow;
 
 pub(crate) struct AndroidPlatformState {
     pub(crate) started: AtomicBool,

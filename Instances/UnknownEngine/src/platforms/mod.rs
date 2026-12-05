@@ -8,9 +8,6 @@ mod tests;
 
 mod window;
 
-#[cfg(target_os = "android")]
-mod android;
-
 #[cfg(target_family = "windows")]
 pub(crate) use time::time::get_timestamp;
 
@@ -19,6 +16,10 @@ pub(crate) use time::time::get_timestamp;
 
 #[cfg(target_os = "windows")]
 pub(crate) mod windows;
+
+#[cfg(target_os = "android")]
+pub mod android;
+
 pub(crate) mod types;
 
 pub use settings::WindowSettings;

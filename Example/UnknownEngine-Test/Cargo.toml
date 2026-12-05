@@ -5,3 +5,7 @@ edition = "2024"
 
 [dependencies]
 unknown_engine = { path = "../../Instances/UnknownEngine" }
+
+[lib]
+name = "unknown_engine_test"
+crate-type = ["cdylib"]

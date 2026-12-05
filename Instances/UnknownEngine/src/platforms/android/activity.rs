@@ -1,12 +1,14 @@
-use std::{ffi::c_void, sync::Arc};
+use std::{
+    sync::Arc, thread::JoinHandle
+};
 use crate::platforms::android::platform::AndroidPlatformState;
 
-use super::{
-    ffi::{
-        ANativeActivity, ANativeActivityCallback
-    }, lifecycle::*
-};
+pub(crate) struct AndroidActivityState {
+    pub(crate) platform: Arc<AndroidPlatformState>,
+    pub(crate) thread: Option<JoinHandle<()>>
+}
 
+/*
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ANativeActivity_onCreate(activity: *mut ANativeActivity, _saved_state: *mut c_void, _saved_state_size: usize) {
     if activity.is_null() { return; }
@@ -52,3 +54,4 @@ pub unsafe extern "C" fn ANativeActivity_onCreate(activity: *mut ANativeActivity
 
     })*/
 }
+*/

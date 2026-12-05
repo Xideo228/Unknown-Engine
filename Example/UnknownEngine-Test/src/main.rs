@@ -7,8 +7,7 @@ use unknown_engine::graphics::{
 
 fn main() {
     let settings= WindowSettings::default();
-    let platform = WindowManager::new(settings);
-    let mut window = WindowManager::create(platform);
+    let mut window = WindowManager::create(settings);
 
 #[cfg(target_os = "windows")]
     let mut renderer = GraphicsFactory::create(GraphicsAPI::OpenGL, &window);

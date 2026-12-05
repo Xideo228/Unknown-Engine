@@ -69,6 +69,6 @@ impl AndroidWindow {
         *self.lock() = None;
     }
 
-    pub(crate) fn get_window(&self) -> Option<Arc<NativeWindow>> { self.lock().clone() }
-    pub(crate) fn is_available(&self) -> bool { self.lock().is_some() }
+    // pub(crate) fn get_window(&self) -> Option<Arc<NativeWindow>> { self.lock().clone() }
+    // pub(crate) fn is_available(&self) -> bool { self.lock().is_some() }
 }

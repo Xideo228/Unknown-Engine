@@ -1,5 +1,3 @@
-use crate::platforms::platform::Platform;
-
 use super::platform::AndroidPlatformState;
 use std::{
     cell::RefCell,
