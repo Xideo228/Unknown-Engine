@@ -8,6 +8,7 @@ mod tests;
 
 mod window;
 
+#[cfg(target_os = "android")]
 mod android;
 
 #[cfg(target_family = "windows")]

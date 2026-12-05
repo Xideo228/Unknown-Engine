@@ -1,4 +1,6 @@
-use std::ffi::c_void;
+use std::{ffi::c_void, sync::Arc};
+use crate::platforms::android::platform::AndroidPlatformState;
+
 use super::{
     ffi::{
         ANativeActivity, ANativeActivityCallback
@@ -8,11 +10,13 @@ use super::{
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ANativeActivity_onCreate(activity: *mut ANativeActivity, _saved_state: *mut c_void, _saved_state_size: usize) {
     if activity.is_null() { return; }
+    if !unsafe{ (*activity).instance }.is_null() { return; }
 
     let callback = unsafe { (*activity).callbacks };
     if callback.is_null() { return; }
 
-    let state = Box::into_raw(Box::new(AndroidActivityState::new()));
+    let platform = Arc::new(AndroidPlatformState::new());
+    let state = Box::into_raw(Box::new(AndroidActivityState { platform: Arc::clone(&platform) }));
 
     unsafe {
         (*activity).instance = state.cast();
@@ -40,4 +44,11 @@ pub unsafe extern "C" fn ANativeActivity_onCreate(activity: *mut ANativeActivity
         callbacks.on_input_queue_created = Some(on_input_queue_created);
         callbacks.on_input_queue_destroyed = Some(on_input_queue_destroyed);
     }
+
+    /*let state = Arc::clone(&platform);
+
+    std::thread::spawn(move || {
+        super::context::PlatformContext::set(state);
+
+    })*/
 }

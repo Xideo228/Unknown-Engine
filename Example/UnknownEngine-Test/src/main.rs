@@ -7,7 +7,8 @@ use unknown_engine::graphics::{
 
 fn main() {
     let settings= WindowSettings::default();
-    let mut window = WindowManager::create(settings);
+    let platform = WindowManager::new(settings);
+    let mut window = WindowManager::create(platform);
 
 #[cfg(target_os = "windows")]
     let mut renderer = GraphicsFactory::create(GraphicsAPI::OpenGL, &window);
@@ -45,7 +46,6 @@ fn main() {
 #[cfg(target_os = "windows")]
     let mesh = renderer.create_mesh(&data).expect("Failed to create Mesh");
 
-#[cfg(target_os = "windows")]
     while window.is_running() {
 #[cfg(target_os = "windows")]
         renderer.begin_frame();
@@ -56,7 +56,6 @@ fn main() {
 
 #[cfg(target_os = "windows")]
         renderer.end_frame();
-#[cfg(target_os = "windows")]
         window.poll_event();
     }
 

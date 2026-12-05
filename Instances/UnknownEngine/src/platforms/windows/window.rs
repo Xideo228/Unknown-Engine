@@ -20,9 +20,7 @@ impl Win32Platform {
 }
 
 impl Platform for Win32Platform {
-    type Window = Window;
-
-    fn create_window(&mut self, settings: WindowSettings) -> Self::Window {
+    fn create_surface(&mut self, settings: WindowSettings) -> Window {
         let class_name: Vec<u16> = format!("UnknownEngine_{}\0", settings.name).encode_utf16().collect();
         let title: Vec<u16> = format!("{}\0", settings.title).encode_utf16().collect();
         let hinstance = get_module_handle();

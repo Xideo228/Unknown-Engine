@@ -1,9 +1,10 @@
-use crate::platforms::WindowSettings;
+use crate::platforms::{
+    Window,
+    WindowSettings
+};
 
 pub trait Platform {
-    type Window;
-
-    fn create_window(&mut self, settings:WindowSettings) -> Self::Window;
+    fn create_surface(&mut self, settings:WindowSettings) -> Window;
 }
 
 pub trait EventPump {
