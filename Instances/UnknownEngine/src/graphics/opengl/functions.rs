@@ -114,6 +114,7 @@ pub struct GLFunctions {
 impl GLFunctions {
     pub fn new() -> Self {
         let lib = Library::new(OPENGL).expect("Failed to load library");
+        log(LevelOfLog::Info, "Succesfully loaded library".to_string());
 
         Self {
             clear_color: Self::load_function(&lib, b"glClearColor\0"),

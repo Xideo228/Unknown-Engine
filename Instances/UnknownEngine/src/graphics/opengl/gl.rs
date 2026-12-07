@@ -40,9 +40,21 @@ pub struct GL {
 }
 
 impl GL {
-    pub fn new(win: Window) -> Self {
+    pub fn new(mut win: Window) -> Self {
         #[cfg(target_os = "android")]
-        let egl = EglContext::new().expect("Failed to create OpenGL ES context");
+        let egl = {
+            use crate::platforms::EventPump;
+
+            let mut egl = EglContext::new().expect("Failed to create OpenGL ES context");
+            while !win.window.is_available() && win.is_running() {
+                win.poll_event();
+            }
+            if win.window.is_available() {
+                egl.create_surface(&win.window)
+                    .expect("Failed to create initial EGL surface");
+            }
+            egl
+        };
 
         Self {
             window: win,

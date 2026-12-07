@@ -7,6 +7,7 @@
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity
             android:name="android.app.NativeActivity"
+            android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|uiMode|density"
             android:exported="true"
             android:label="Unknown Engine">

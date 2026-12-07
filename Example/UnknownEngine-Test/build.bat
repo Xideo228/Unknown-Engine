@@ -30,7 +30,7 @@ echo [5/6] Ожидание 5 секунд...
 timeout /t 5 /nobreak >nul
 
 echo [6/6] Вывод логов:
-adb logcat -d -s AndroidRuntime linker DEBUG
+adb logcat -s Unknown-Engine:V AndroidRuntime linker DEBUG
 pause
 exit /b 0
 
