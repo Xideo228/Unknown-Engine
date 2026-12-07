@@ -8,9 +8,6 @@ use crate::{
 #[cfg(target_os = "windows")]
 use super::opengl::windows::*;
 
-#[cfg(target_os = "android")]
-use super::opengl::android::*;
-
 pub struct GraphicsFactory;
 
 impl GraphicsFactory {

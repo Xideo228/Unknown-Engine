@@ -54,6 +54,7 @@ impl GL {
             shaders: HashMap::new(),
             next_id_shader: 0,
 
+            #[cfg(target_os = "android")]
             egl,
 
             functions: GLFunctions::new()
@@ -254,6 +255,31 @@ impl GraphicsBackend for GL {
 
         use_shader(&self, program);
     }*/
+
+    fn create_shader(&mut self, vertex_source: &str, fragment_source: &str) -> Result<crate::graphics::shader::ShaderHandle, String> {
+        let program = create_shader_program(&self, vertex_source, fragment_source)?;
+        let handle = ShaderHandle::new(self.next_id_shader);
+
+        self.shaders.insert(handle.id(), GLShaderProgram::new(program));
+        self.next_id_shader += 1;
+
+        Ok(handle)
+    }
+    
+    fn destroy_shader(&mut self, handle: crate::graphics::shader::ShaderHandle) {
+        todo!()
+    }
+
+    fn use_shader(&mut self, handle: ShaderHandle) {
+        let Some(shader) = self.shaders.get(&handle.id()) else {
+            log(LevelOfLog::Error, format!("Shader handle not found"));
+            return;
+        };
+
+        let program = shader.id();
+
+        use_shader(&self, program);
+    }
 
     fn create_mesh(&mut self, data: &MeshData) -> Result<MeshHandle, String> {
         let vertex_count = i32::try_from(data.vertex_count()).map_err(|_| "Too many vertices".to_string())?;

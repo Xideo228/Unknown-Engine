@@ -124,7 +124,7 @@ impl EglContext {
     }
 
     pub(crate) fn swap_buffers(&self) -> Result<(), String> {
-        if self.context == EGL_NO_SURFACE { return Err("EGL Context is not available".into()); }
+        if self.context == EGL_NO_CONTEXT { return Err("EGL Context is not available".into()); }
         if self.surface == EGL_NO_SURFACE { return Err("EGL Surface is not available".into()); }
 
         if unsafe { eglSwapBuffers(self.display, self.surface) } == EGL_FALSE

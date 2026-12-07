@@ -59,7 +59,7 @@ pub fn init(win: &Window) {
 
         if wglMakeCurrent(win.hdc, temp) == 0 { panic!(); }
 
-        let proc = wgl_get_proc_address(b"wglCreateContextAttribsARB\0");
+        let proc = get_proc_address(b"wglCreateContextAttribsARB\0");
         if proc.is_null() { panic!("wglCreateContextAttribsARB is unavailable") }
 
         let create_context_attribs: WglCreateContextAttribsARB = std::mem::transmute(proc);
