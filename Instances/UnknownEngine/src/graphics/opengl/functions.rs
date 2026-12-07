@@ -9,10 +9,13 @@ use std::{
 };
 
 #[cfg(target_os = "windows")]
-use super::windows::wgl::wgl_get_proc_address;
+use super::windows::wgl::get_proc_address;
 
 #[cfg(target_os = "windows")]
 const OPENGL: &str = "opengl32.dll";
+
+#[cfg(target_os = "android")]
+const OPENGL: &str = "libGLESv3.so";
 
 type GlClearColor = unsafe extern "system" fn (red: f32, green: f32, blue: f32, alpha: f32);
 type GlClear = unsafe extern "system" fn (mask: u32);
@@ -163,20 +166,19 @@ impl GLFunctions {
     fn load_function<T>(lib: &Library, name: &'static [u8]) -> T {
         assert_eq!(size_of::<T>(), size_of::<*const c_void>(), "OpenGL Function pointer size mismatch");
 
-        #[cfg(target_os = "windows")]
-        let mut ptr = wgl_get_proc_address(name);
+        #[cfg(not(target_os = "android"))]
+        let mut ptr = get_proc_address(name);
 
         #[cfg(target_os = "android")]
-        let mut ptr = 
+        let mut ptr: *const c_void = std::ptr::null();
 
         let address = ptr as usize;
 
         if address <= 3 || address == usize::MAX { ptr = lib.get_function(name).expect("Failed to load OpenGL function"); }
         if ptr.is_null() {
             let function_name = name.strip_suffix(&[0]).unwrap_or(name);
-            let res = format!("Failed to load OpenGL function: {}", String::from_utf8_lossy(function_name));
-            log(LevelOfLog::Critical, res.clone());
-            panic!("{}", res);
+            log(LevelOfLog::Critical, 
+                format!("Failed to load OpenGL function: {}", String::from_utf8_lossy(function_name)));
         }
 
         let address = ptr as usize;

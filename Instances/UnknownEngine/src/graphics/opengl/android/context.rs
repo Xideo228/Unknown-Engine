@@ -1,17 +1,17 @@
 use std::{
-    f32::consts::E, marker::PhantomData, rc::Rc, sync::Arc
+    marker::PhantomData, rc::Rc, sync::Arc
 };
-use crate::platforms::android::{
+use crate::platforms::{Window, android::{
     AndroidWindow,
     native_window::NativeWindow
-};
+}};
 
 use super::{
     constants::*,
     egl::*, types::*
 };
 
-pub(crate) struct EglContext {
+pub struct EglContext {
     display: EGLDisplay,
     config: EGLConfig,
 
@@ -25,7 +25,7 @@ pub(crate) struct EglContext {
 }
 
 impl EglContext {
-    pub(crate) fn new(window: &AndroidWindow) -> Result<Self, String> {
+    pub(crate) fn new() -> Result<Self, String> {
         let mut result = Self {
             display: EGL_NO_DISPLAY,
             config: std::ptr::null_mut(),
@@ -47,11 +47,16 @@ impl EglContext {
     }
 
     pub(crate) fn create_surface(&mut self, window: &AndroidWindow) -> Result<(), String> {
-        if self.surface != EGL_NO_SURFACE { self.destroy_surface(); }
+        if !self.has_context() { return Err("EGL Context is not available".to_string()); }
+
         let native_window = window
             .get_window()
             .ok_or_else(|| "Android NativeWindow is unavailable".to_string())?;
         let mut visual_id = 0;
+
+        if self.surface != EGL_NO_SURFACE && self.window.as_ref()
+            .is_some_and(|current| Arc::ptr_eq(current, &native_window)) { return self.make_current(); }
+        if self.has_surface() { self.destroy_surface(); }
 
         unsafe {
             if eglGetConfigAttrib(
@@ -74,12 +79,17 @@ impl EglContext {
             )
         };
 
-        if surface == EGL_NO_SURFACE { return Err("eglCreateWindowSurface".into()); }
+        if surface == EGL_NO_SURFACE { return Err(Self::error("eglCreateWindowSurface")); }
 
         self.surface = surface;
         self.window = Some(native_window);
 
-        if unsafe {
+        if let Err(error) = self.make_current() {
+            self.destroy_surface();
+            return Err(error);
+        }
+
+        /*if unsafe {
             eglMakeCurrent(
                 self.display,
                 self.surface,
@@ -90,7 +100,7 @@ impl EglContext {
             let error = Self::error("eglMakeCurrent");
             self.destroy_surface();
             return Err(error);
-        }
+        }*/
 
         Ok(())
     }
@@ -114,19 +124,27 @@ impl EglContext {
     }
 
     pub(crate) fn swap_buffers(&self) -> Result<(), String> {
+        if self.context == EGL_NO_SURFACE { return Err("EGL Context is not available".into()); }
         if self.surface == EGL_NO_SURFACE { return Err("EGL Surface is not available".into()); }
 
-        if unsafe {
-            eglSwapBuffers(self.display, self.surface)
-        } == EGL_FALSE { return Err(Self::error("eglSwapBuffers")); }
+        if unsafe { eglSwapBuffers(self.display, self.surface) } == EGL_FALSE
+            { return Err(Self::error("eglSwapBuffers")); }
 
         Ok(())
     }
 
-    pub(crate) fn is_available(&self) -> bool {
-        self.surface != EGL_NO_SURFACE &&
-        self.context != EGL_NO_CONTEXT
+    pub(crate) fn make_current(&self) -> Result<(), String> {
+        if !self.has_surface() { return Err("EGL Surface is not available".to_string()); }
+        if !self.has_context() { return Err("EGL Context is not available".to_string()); }
+
+        if unsafe { eglMakeCurrent(self.display, self.surface, self.surface, self.context) } == EGL_FALSE
+            { return Err(Self::error("eglMakeCurrent")); }
+
+        Ok(())
     }
+
+    pub(crate) fn has_surface(&self) -> bool { self.surface != EGL_NO_SURFACE }
+    pub(crate) fn has_context(&self) -> bool { self.context != EGL_NO_CONTEXT }
 
     fn initialize_display(&mut self) -> Result<(), String> {
         unsafe {
@@ -140,7 +158,7 @@ impl EglContext {
 
             self.initialize = true;
 
-            if eglBinfAPI(EGL_OPENGL_ES_API) == EGL_FALSE { return Err(Self::error("eglBindAPI")); }
+            if eglBindAPI(EGL_OPENGL_ES_API) == EGL_FALSE { return Err(Self::error("eglBindAPI")); }
         }
 
         Ok(())
@@ -156,7 +174,7 @@ impl EglContext {
             EGL_BLUE_SIZE, 8,
             EGL_ALPHA_SIZE, 8,
 
-            EGL_DEPTH_SIZE, 24,
+            EGL_DEPTH_SIZE, 16,
             EGL_STENCIL_SIZE, 8,
 
             EGL_NONE
@@ -172,6 +190,7 @@ impl EglContext {
         }
 
         if count == 0 || config.is_null() { return Err("No compatible OpenGL ES 3 configuration".into()) }
+
         self.config = config;
         Ok(())
     }

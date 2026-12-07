@@ -11,10 +11,8 @@ fn main() {
 
     let mut renderer = GraphicsFactory::create(GraphicsAPI::OpenGL, &window);
 
-#[cfg(target_os = "windows")]
     log(LevelOfLog::Info, format!("{}", renderer.get_string(0x1F02)));
-#[cfg(target_os = "windows")]
-    renderer.set_clear_color(0.0, 0.0, 0.0, 1.0);
+    renderer.set_clear_color(1.0, 1.0, 1.0, 1.0);
 
     let shader_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 
@@ -45,14 +43,12 @@ fn main() {
     let mesh = renderer.create_mesh(&data).expect("Failed to create Mesh");
 
     while window.is_running() {
-#[cfg(target_os = "windows")]
         renderer.begin_frame();
 
         //renderer.use_shader(program);
 #[cfg(target_os = "windows")]
         renderer.draw_mesh(mesh);
 
-#[cfg(target_os = "windows")]
         renderer.end_frame();
         window.poll_event();
     }

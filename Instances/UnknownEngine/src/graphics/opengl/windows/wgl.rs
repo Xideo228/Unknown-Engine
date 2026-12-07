@@ -77,7 +77,7 @@ pub fn init(win: &Window) {
     }
 }
 
-pub fn wgl_get_proc_address(name: &[u8]) -> *const c_void {
+pub fn get_proc_address(name: &[u8]) -> *const c_void {
     let ptr = unsafe { wglGetProcAddress(name.as_ptr() as *const i8) };
     if ptr.is_null() || ptr as usize == 1 || ptr as usize == 2 || ptr as usize == 3 || ptr as isize == -1 {
         std::ptr::null()

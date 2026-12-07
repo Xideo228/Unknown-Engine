@@ -11,6 +11,9 @@ use super::{
     mesh::GLMesh, functions::GLFunctions
 };
 
+#[cfg(target_os = "android")]
+use crate::graphics::opengl::android::EglContext;
+
 use crate::{
     graphics::{
         backend::GraphicsBackend, mesh::*, shader::*,
@@ -30,11 +33,17 @@ pub struct GL {
     pub(crate) shaders: HashMap<u32, GLShaderProgram>,
     pub(crate) next_id_shader: u32,
 
+    #[cfg(target_os = "android")]
+    pub(crate) egl: EglContext,
+
     pub(crate) functions: GLFunctions
 }
 
 impl GL {
     pub fn new(win: Window) -> Self {
+        #[cfg(target_os = "android")]
+        let egl = EglContext::new().expect("Failed to create OpenGL ES context");
+
         Self {
             window: win,
             color: [1.0, 1.0, 1.0, 1.0],
@@ -44,6 +53,8 @@ impl GL {
 
             shaders: HashMap::new(),
             next_id_shader: 0,
+
+            egl,
 
             functions: GLFunctions::new()
         }
@@ -172,6 +183,19 @@ impl GraphicsBackend for GL {
     fn set_clear_color(&mut self, r: f32, g: f32, b: f32, a: f32) { self.color = [r, g, b, a]; }
 
     fn begin_frame(&mut self) {
+        #[cfg(target_os = "android")]
+        {
+            if !self.window.window.is_available() {
+                self.egl.destroy_surface();
+                return;
+            }
+
+            if let Err(error) = self.egl.create_surface(&self.window.window) {
+                log(LevelOfLog::Error, format!("Failed to create EGL surface: {}", error));
+                return;
+            }
+        }
+
         unsafe {
             (self.functions.clear_color)(self.color[0], self.color[1], self.color[2], self.color[3]);
             (self.functions.clear)(GL_COLOR_BUFFER_BIT);
@@ -179,7 +203,15 @@ impl GraphicsBackend for GL {
     }
 
     fn end_frame(&mut self) {
+        #[cfg(target_os = "windows")]
         unsafe { gdi32::SwapBuffers(self.window.hdc); }
+
+        #[cfg(target_os = "android")]
+        if self.egl.has_surface() {
+            if let Err(error) = self.egl.swap_buffers() {
+                log(LevelOfLog::Error, format!("Failed to swap EGL buffers: {}", error));
+            }
+        }
     }
 
     fn get_string(&mut self, text: u32) -> &str {

@@ -7,7 +7,7 @@ unsafe extern "C" {
     pub fn eglInitialize(display: EGLDisplay, major: *mut EGLint, minor: *mut EGLint) -> EGLBoolean;
     pub fn eglTerminate(display: EGLDisplay) -> EGLBoolean;
     pub fn eglGetError() -> EGLint;
-    pub fn eglBinfAPI(api: EGLenum) -> EGLBoolean;
+    pub fn eglBindAPI(api: EGLenum) -> EGLBoolean;
     pub fn eglChooseConfig(display: EGLDisplay, attributes: *const EGLint, configs: *mut EGLConfig, config_size: EGLint, num_config: *mut EGLint) -> EGLBoolean;
     pub fn eglGetConfigAttrib(display: EGLDisplay, config: EGLConfig, attribute: EGLint, value: *mut EGLint) -> EGLBoolean;
     pub fn eglCreateWindowSurface(display: EGLDisplay, config: EGLConfig, window: *mut c_void, attributes: *const EGLint) -> EGLSurface;
@@ -17,4 +17,5 @@ unsafe extern "C" {
     pub fn eglMakeCurrent(display: EGLDisplay, draw: EGLSurface, read: EGLSurface, context: EGLContext) -> EGLBoolean;
     pub fn eglSwapBuffers(display: EGLDisplay, surface: EGLSurface) -> EGLBoolean;
     pub fn eglQuerySurface(display: EGLDisplay, surface: EGLSurface, attribute: EGLint, value: *mut EGLint) -> EGLBoolean;
+    pub fn eglGetProcAddress(procname: i8) -> *const c_void;
 }
