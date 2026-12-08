@@ -26,8 +26,8 @@ echo [4/6] Очистка старых логов и запуск приложе
 adb logcat -c
 adb shell am start -n com.unknownengine/android.app.NativeActivity
 
-echo [5/6] Ожидание 5 секунд...
-timeout /t 5 /nobreak >nul
+echo [5/6] Ожидание...
+pause
 
 echo [6/6] Вывод логов:
 adb logcat -s Unknown-Engine:V AndroidRuntime linker DEBUG

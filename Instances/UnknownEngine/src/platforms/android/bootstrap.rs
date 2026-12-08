@@ -61,6 +61,7 @@ pub unsafe fn initialize(activity: *mut c_void, saved_state: *mut c_void, saved_
         callbacks.on_input_queue_destroyed = Some(on_input_queue_destroyed);
     }
 
+    init_android_panic_hook();
     let thread_state = Arc::clone(&platform);
 
     let engine_thread = thread::Builder::new()

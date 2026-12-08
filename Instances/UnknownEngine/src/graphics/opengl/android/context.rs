@@ -1,10 +1,10 @@
 use std::{
     marker::PhantomData, rc::Rc, sync::Arc
 };
-use crate::platforms::{Window, android::{
+use crate::platforms::android::{
     AndroidWindow,
     native_window::NativeWindow
-}};
+};
 
 use super::{
     constants::*,
