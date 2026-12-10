@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use super::property::*;
 
+#[derive(Debug, Clone)]
 pub struct ShaderRegistry {
     engine: HashMap<String, GpuType>,
     game: HashMap<String, GpuType>

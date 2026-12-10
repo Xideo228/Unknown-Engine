@@ -1,14 +1,11 @@
-mod compiled_shader;
-mod texture_binding;
+mod parsed_shader;
+mod prop_binding;
 mod uniform_type;
 mod gpu_type;
 mod stage;
-mod ubo;
 
-pub(crate) use gpu_type::GpuType;
-
-pub use ubo::UboField;
+pub use gpu_type::GpuType;
 pub use stage::ShaderStage;
+pub use prop_binding::PropBinding;
 pub use uniform_type::UniformType;
-pub use texture_binding::TextureBinding;
-pub use compiled_shader::CompiledShader;
+pub use parsed_shader::ParsedShader;

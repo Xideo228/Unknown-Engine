@@ -38,6 +38,6 @@ exit /b 0
 echo %ESC%[0m
 color 07
 echo.
-echo [ОШИБКА] Сборка или установка прервана!
+echo [ERR] Сборка или установка прервана!
 pause
 exit /b 1

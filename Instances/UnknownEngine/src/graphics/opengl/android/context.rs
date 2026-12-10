@@ -1,9 +1,11 @@
 use std::{
     marker::PhantomData, rc::Rc, sync::Arc
 };
-use crate::platforms::android::{
-    AndroidWindow,
-    native_window::NativeWindow
+use crate::platforms::{
+    android::{
+        AndroidWindow,
+        native_window::NativeWindow
+    }, Window
 };
 
 use super::{
@@ -25,7 +27,7 @@ pub struct EglContext {
 }
 
 impl EglContext {
-    pub(crate) fn new() -> Result<Self, String> {
+    pub(crate) fn new(win: &Window) -> Result<Self, String> {
         let mut result = Self {
             display: EGL_NO_DISPLAY,
             config: std::ptr::null_mut(),
@@ -42,6 +44,7 @@ impl EglContext {
         result.initialize_display()?;
         result.choose_config()?;
         result.create_context()?;
+        result.create_surface(&win.window);
 
         Ok(result)
     }

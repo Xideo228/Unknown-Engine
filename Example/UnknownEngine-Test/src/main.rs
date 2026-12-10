@@ -12,7 +12,7 @@ fn main() {
     const SHADER_HEADER_FRAG: &str = "precision mediump float;\n\n";
 
     #[cfg(not(target_os = "android"))]
-    const SHADER_HEADER: &str = "#version 330 core\n";
+    const SHADER_HEADER: &str = "#version 450 core\n";
     #[cfg(not(target_os = "android"))]
     const SHADER_HEADER_FRAG: &str = "\n";
 
@@ -22,7 +22,7 @@ fn main() {
     let mut renderer = GraphicsFactory::create(GraphicsAPI::OpenGL, &window);
 
     log(LevelOfLog::Info, format!("{}", renderer.get_string(0x1F02)));
-    renderer.set_clear_color(1.0, 0.0, 1.0, 1.0);
+    renderer.set_clear_color(0.0, 0.0, 1.0, 1.0);
 
     //let shader_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
 

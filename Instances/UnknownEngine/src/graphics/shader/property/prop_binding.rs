@@ -1,9 +1,11 @@
-use super::UniformType;
+use super::{
+    UniformType, GpuType
+};
 
 #[derive(Debug, Clone)]
-pub struct TextureBinding {
+pub struct PropBinding {
     pub domain: UniformType,
     pub key: String,
     pub var_name: String,
-    pub slot: u32
+    pub gpu_type: GpuType
 }

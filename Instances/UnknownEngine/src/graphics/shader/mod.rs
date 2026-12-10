@@ -1,6 +1,10 @@
-mod shader_handle;
-mod compiler;
+mod shader;
+mod parser;
 mod property;
 mod registry;
 
-pub use shader_handle::ShaderHandle;
+pub(crate) use parser::parse_shader;
+pub(crate) use registry::ShaderRegistry;
+
+pub use shader::Shaders;
+pub use property::ShaderStage;

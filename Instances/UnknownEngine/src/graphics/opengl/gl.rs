@@ -16,7 +16,8 @@ use crate::graphics::opengl::android::EglContext;
 
 use crate::{
     graphics::{
-        backend::GraphicsBackend, mesh::*, shader::*,
+        backend::GraphicsBackend,
+        mesh::*, shader::*
     }, logger::*, platforms::Window
 };
 
@@ -30,8 +31,7 @@ pub struct GL {
     pub(crate) meshes: HashMap<u32, GLMesh>,
     pub(crate) next_id_mesh: u32,
 
-    pub(crate) shaders: HashMap<u32, GLShaderProgram>,
-    pub(crate) next_id_shader: u32,
+    pub(crate) shaders: Shader,
 
     #[cfg(target_os = "android")]
     pub(crate) egl: EglContext,
@@ -40,21 +40,9 @@ pub struct GL {
 }
 
 impl GL {
-    pub fn new(mut win: Window) -> Self {
+    pub fn new(win: Window) -> Self {
         #[cfg(target_os = "android")]
-        let egl = {
-            use crate::platforms::EventPump;
-
-            let mut egl = EglContext::new().expect("Failed to create OpenGL ES context");
-            while !win.window.is_available() && win.is_running() {
-                win.poll_event();
-            }
-            if win.window.is_available() {
-                egl.create_surface(&win.window)
-                    .expect("Failed to create initial EGL surface");
-            }
-            egl
-        };
+        let egl = EglContext::new(&win).expect("Failed to initialize OpenGL ES");
 
         Self {
             window: win,
@@ -63,8 +51,7 @@ impl GL {
             meshes: HashMap::new(),
             next_id_mesh: 0,
 
-            shaders: HashMap::new(),
-            next_id_shader: 0,
+            shaders: Shader::new(),
 
             #[cfg(target_os = "android")]
             egl,
@@ -268,21 +255,25 @@ impl GraphicsBackend for GL {
         use_shader(&self, program);
     }*/
 
-    fn create_shader(&mut self, vertex_source: &str, fragment_source: &str) -> Result<crate::graphics::shader::ShaderHandle, String> {
-        let program = create_shader_program(&self, vertex_source, fragment_source)?;
-        let handle = ShaderHandle::new(self.next_id_shader);
+    fn create_shader(&mut self, vertex_source: &str, fragment_source: &str) -> Result<Shaders, String> {
+        
+
+        let program = create_shader_program(&self, &vertex_source, &fragment_source)?;
+
+        let handle = self.shaders;
 
         self.shaders.insert(handle.id(), GLShaderProgram::new(program));
-        self.next_id_shader += 1;
 
         Ok(handle)
     }
     
-    fn destroy_shader(&mut self, handle: crate::graphics::shader::ShaderHandle) {
-        todo!()
+    fn destroy_shader(&mut self, handle: Shaders) {
+        let Some(shader) = self.shaders.remove(&handle.id()) else { return; };
+
+        unsafe { (self.functions.delete_shader)(shader.id()); }
     }
 
-    fn use_shader(&mut self, handle: ShaderHandle) {
+    fn use_shader(&mut self, handle: Shaders) {
         let Some(shader) = self.shaders.get(&handle.id()) else {
             log(LevelOfLog::Error, format!("Shader handle not found"));
             return;

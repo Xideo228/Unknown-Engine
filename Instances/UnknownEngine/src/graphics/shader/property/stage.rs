@@ -1,4 +1,7 @@
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ShaderStage {
-    Fragment, Vertex
+    Vertex, Fragment,
+    Geometry, Compute,
+    TessellationControl,
+    TessellationEvaluation
 }
