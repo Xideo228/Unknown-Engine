@@ -6,5 +6,5 @@ mod registry;
 pub(crate) use parser::parse_shader;
 pub(crate) use registry::ShaderRegistry;
 
-pub use shader::Shaders;
+pub use shader::Shader;
 pub use property::ShaderStage;

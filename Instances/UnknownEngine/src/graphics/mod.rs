@@ -3,6 +3,7 @@ mod opengl;
 mod factory;
 mod backend;
 mod asset;
+mod manager;
 
 pub use enums::GraphicsAPI;
 pub use backend::GraphicsBackend;

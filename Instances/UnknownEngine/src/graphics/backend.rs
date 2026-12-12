@@ -1,5 +1,5 @@
 use crate::graphics::{
-    mesh::*, shader::Shaders
+    mesh::*, shader::Shader
 };
 
 pub trait GraphicsBackend {
@@ -10,9 +10,9 @@ pub trait GraphicsBackend {
 
     fn get_string(&mut self, text: u32) -> &str;
 
-    fn create_shader(&mut self, vertex_source: &str, fragment_source: &str) -> Result<Shaders, String>;
-    fn destroy_shader(&mut self, handle: Shaders);
-    fn use_shader(&mut self, handle: Shaders);
+    fn create_shader(&mut self, vertex_source: &str, fragment_source: &str) -> Result<Shader, String>;
+    fn destroy_shader(&mut self, handle: Shader);
+    fn use_shader(&mut self, handle: Shader);
 
     fn create_mesh(&mut self, data: &MeshData) -> Result<MeshHandle, String>;
     fn draw_mesh(&mut self, handle: MeshHandle);
