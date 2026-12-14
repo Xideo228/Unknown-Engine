@@ -1,29 +1,36 @@
-use crate::{
-    graphics::{
-        GraphicsAPI, GraphicsBackend,
-        opengl::gl::GL
-    }, platforms::Window
+use std::collections::HashMap;
+
+use super::{
+    backend::GraphicsBackend,
+    shader::{Shader, ShaderId}
 };
 
-#[cfg(target_os = "windows")]
-use super::opengl::windows::*;
+pub struct GraphicsFactory<'a> {
+    graphics: &'a dyn GraphicsBackend,
+    
+    shaders: HashMap<ShaderId, Shader>,
+    next_shader_id: u64
+}
 
-pub struct GraphicsFactory;
-
-impl GraphicsFactory {
-    pub fn create(api: GraphicsAPI, win: &Window) -> Box<dyn GraphicsBackend> {
-        match api {
-            GraphicsAPI::OpenGL => {
-                #[cfg(target_os = "windows")]
-                wgl::init(&win);
-                Box::new(GL::new(win.clone()))
-            }
-
-            GraphicsAPI::Vulkan => {
-                panic!("In current time Vulkan API not support");
-                //Box::new(Vulkan::new(win).expect("Failed to initialize Vulkan backend"))
-            },
-            GraphicsAPI::DirectX11 => todo!()
+impl<'a> GraphicsFactory<'a> {
+    pub fn new(graphics: &'a Box<dyn GraphicsBackend>) -> Self {
+        Self {
+            graphics: graphics.as_ref(),
+            shaders: HashMap::new(),
+            next_shader_id: 1
         }
     }
+
+    pub fn shader(&mut self) -> Shader {
+        let id = ShaderId(self.next_shader_id);
+        self.next_shader_id += 1;
+
+        let shader = Shader::new(id);
+        self.shaders.insert(id, shader.clone());
+
+        shader
+    }
+
+    pub fn get_shader(&self, id: ShaderId) -> Option<Shader> { self.shaders.get(&id).cloned() }
+    pub fn shader_count(&self) -> usize { self.shaders.len() }
 }

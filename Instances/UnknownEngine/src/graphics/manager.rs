@@ -1,13 +1,29 @@
-use std::sync::{
-    Arc, Mutex,
-    atomic::{
-        AtomicU32, Ordering
-    }
+use crate::{
+    graphics::{
+        GraphicsAPI, GraphicsBackend,
+        opengl::gl::GL
+    }, platforms::Window
 };
 
-use super::shader::Shader;
+#[cfg(target_os = "windows")]
+use super::opengl::windows::*;
 
-pub struct GraphicsFactory {
-    next_shader_id: AtomicU32,
-    shader_destruction_queue: Arc<Mutex<Vec<u32>>>  
+pub struct GraphicsManager;
+
+impl GraphicsManager {
+    pub fn create(api: GraphicsAPI, win: &Window) -> Box<dyn GraphicsBackend> {
+        match api {
+            GraphicsAPI::OpenGL => {
+                #[cfg(target_os = "windows")]
+                wgl::init(&win);
+                Box::new(GL::new(win.clone()))
+            }
+
+            GraphicsAPI::Vulkan => {
+                panic!("In current time Vulkan API not support");
+                //Box::new(Vulkan::new(win).expect("Failed to initialize Vulkan backend"))
+            },
+            GraphicsAPI::DirectX11 => todo!()
+        }
+    }
 }

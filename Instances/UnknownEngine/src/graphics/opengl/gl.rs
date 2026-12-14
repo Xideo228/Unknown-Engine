@@ -31,8 +31,6 @@ pub struct GL {
     pub(crate) meshes: HashMap<u32, GLMesh>,
     pub(crate) next_id_mesh: u32,
 
-    pub(crate) shaders: Shader,
-
     #[cfg(target_os = "android")]
     pub(crate) egl: EglContext,
 
@@ -50,8 +48,6 @@ impl GL {
 
             meshes: HashMap::new(),
             next_id_mesh: 0,
-
-            shaders: Shader::new(),
 
             #[cfg(target_os = "android")]
             egl,
@@ -255,7 +251,7 @@ impl GraphicsBackend for GL {
         use_shader(&self, program);
     }*/
 
-    fn create_shader(&mut self, vertex_source: &str, fragment_source: &str) -> Result<Shaders, String> {
+    /*fn create_shader(&mut self, vertex_source: &str, fragment_source: &str) -> Result<Shaders, String> {
         
 
         let program = create_shader_program(&self, &vertex_source, &fragment_source)?;
@@ -282,7 +278,7 @@ impl GraphicsBackend for GL {
         let program = shader.id();
 
         use_shader(&self, program);
-    }
+    } */
 
     fn create_mesh(&mut self, data: &MeshData) -> Result<MeshHandle, String> {
         let vertex_count = i32::try_from(data.vertex_count()).map_err(|_| "Too many vertices".to_string())?;

@@ -28,73 +28,69 @@
 //         self.shaders.get(&id)
 //     }
 // }
-
 use std::sync::{
     Arc, Mutex
 };
 
 use super::property::{
-    ShaderSource, ShaderHandle,
-    ShaderState, ShaderStatus
+    ShaderError, ShaderSource,
+    ShaderState, ShaderStateSource,
+    ShaderStage
 };
 
-#[derive(Debug, Clone)]
-pub(crate) struct ShaderID(u32);
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct ShaderId(pub(crate) u64);
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct Shader {
-    id: ShaderID,
-    source: ShaderSource,
-    program: Option<ShaderHandle>,
-    state: ShaderState
+    id: ShaderId,
+    data: Arc<Mutex<ShaderSource>>
 }
 
 impl Shader {
-    pub(crate) fn new() -> Self {
+    pub(crate) fn new(id: ShaderId) -> Self {
         Self {
-            resource: Arc::new(ShaderResource {
-                sources: Mutex::new(Vec::new()),
-                state: Mutex::new(ShaderState::Uncompiled),
-            }),
+            id, data: Arc::new(Mutex::new(ShaderSource {
+                stages: Vec::new(),
+                program: None,
+                state: ShaderState::Uncompiled
+            }))
         }
     }
 
-    pub fn add_stage(
-        &self,
-        source: ShaderSource,
-    ) -> Result<(), String> {
-        let mut state = self.resource.state
-            .lock()
-            .map_err(|_| "Shader state lock poisoned")?;
+    pub fn add_stage(&self, source: impl Into<String>, stage: ShaderStage) -> Result<(), ShaderError> {
+        let mut data = self.data.lock()
+            .map_err(|_| ShaderError::LockError)?;
 
-        if matches!(*state, ShaderState::Destroyed) {
-            return Err("Shader has been destroyed".into());
-        }
+        if data.state == ShaderState::Destroyed { return Err(ShaderError::Destroyed) }
+        if data.stages.iter().any(|s| s.stage == stage) { return Err(ShaderError::DuplicatedStage(stage)) }
 
-        let mut sources = self.resource.sources
-            .lock()
-            .map_err(|_| "Shader sources lock poisoned")?;
+        data.stages.push(ShaderStateSource {
+            stage, source: source.into()
+        });
 
-        if sources.iter().any(|src| src.stage() == source.stage()) {
-            return Err("Shader stage already exists".into());
-        }
-
-        sources.push(source);
-        *state = ShaderState::Uncompiled;
+        data.state = if data.program.is_some() {
+            ShaderState::Dirty
+        } else {
+            ShaderState::Uncompiled
+        };
 
         Ok(())
     }
 
-    pub fn status(&self) -> ShaderStatus {
-        match self.resource.state.lock() {
-            Ok(state) => match *state {
-                ShaderState::Uncompiled => ShaderStatus::Uncompiled,
-                ShaderState::Ready(_) => ShaderStatus::Ready,
-                ShaderState::Destroyed => ShaderStatus::Destroyed,
-            },
-            Err(_) => ShaderStatus::Destroyed,
-        }
+    pub fn state(&self) -> Result<ShaderState, ShaderError> {
+        let data = self.data.lock()
+            .map_err(|_| ShaderError::LockError)?;
+
+        Ok(data.state)
     }
 
-    pub fn clone(&self) -> Self { Self { resource: Arc::clone(&self.resource) } }
+    pub fn stage_count(&self) -> Result<usize, ShaderError> {
+        let data = self.data.lock()
+            .map_err(|_| ShaderError::LockError)?;
+
+        Ok(data.stages.len())
+    }
+
+    pub fn id(&self) -> ShaderId { self.id }
 }

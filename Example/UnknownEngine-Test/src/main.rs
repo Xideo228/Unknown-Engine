@@ -19,7 +19,8 @@ fn main() {
     let settings= WindowSettings::default();
     let mut window = WindowManager::create(settings);
 
-    let mut renderer = GraphicsFactory::create(GraphicsAPI::OpenGL, &window);
+    let mut renderer = GraphicsManager::create(GraphicsAPI::OpenGL, &window);
+    let mut factory = GraphicsFactory::new(&renderer);
 
     log(LevelOfLog::Info, format!("{}", renderer.get_string(0x1F02)));
     renderer.set_clear_color(0.0, 0.0, 1.0, 1.0);
@@ -49,7 +50,12 @@ fn main() {
     );
     //let fragment = ShaderSource::from_file(ShaderStage::Fragment, shader_path.join("./assets/shaders/basic.frag")).expect("Failed to load Fragment shader");
 
-    let program = renderer.create_shader(&vertex, &fragment).expect("Failed to create shader");
+    let shader = factory.shader();
+    shader.add_stage(vertex, ShaderStage::Vertex);
+    shader.add_stage(fragment, ShaderStage::Fragment);
+
+    log(LevelOfLog::Info, format!("{:?} {:?}: {:?}", shader.id(), shader.state(), shader.stage_count()));
+
     //let program = renderer.create_shader(&vertex, &fragment).expect("Failed to create shader");
 
     let vertices = vec![
@@ -75,7 +81,7 @@ fn main() {
     while window.is_running() {
         renderer.begin_frame();
 
-        renderer.use_shader(program);
+        //renderer.use_shader(program);
         renderer.draw_mesh(mesh);
 
         renderer.end_frame();
