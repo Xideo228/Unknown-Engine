@@ -7,10 +7,11 @@ use super::android::context::PlatformContext;
 #[cfg(target_os = "windows")]
 use crate::platforms::windows::Win32Platform;
 
-use crate::{logger::*,
+use crate::{
+    logger::*,
+    EngineSettings,
     platforms::{
         Window,
-        WindowSettings,
         platform::Platform,
     }
 };
@@ -18,7 +19,7 @@ use crate::{logger::*,
 pub struct WindowManager;
 
 impl WindowManager {
-    pub fn create(settings: WindowSettings) -> Window {
+    pub fn create(settings: EngineSettings) -> Window {
         #[cfg(target_os = "windows")]
         {
             let mut platform = Win32Platform::new();

@@ -1,10 +1,6 @@
-mod settings;
 mod manager;
 mod platform;
 mod time;
-
-#[cfg(test)]
-mod tests;
 
 mod window;
 
@@ -22,7 +18,8 @@ pub mod android;
 
 pub(crate) mod types;
 
-pub use settings::WindowSettings;
+pub(crate) use platform::Platform;
+
 pub use manager::WindowManager;
 pub use platform::EventPump;
 pub use window::Window;

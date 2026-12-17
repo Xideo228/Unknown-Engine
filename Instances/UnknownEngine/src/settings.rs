@@ -1,5 +1,5 @@
 #[derive(Debug, Clone)]
-pub struct WindowSettings {
+pub struct EngineSettings {
     pub name: String,
     pub title: String,
 
@@ -13,7 +13,7 @@ pub struct WindowSettings {
     pub fullscreen: bool
 }
 
-impl Default for WindowSettings {
+impl Default for EngineSettings {
     fn default() -> Self 
     {
         Self { 

@@ -8,6 +8,7 @@ use crate::{
 #[cfg(target_os = "windows")]
 use super::opengl::windows::*;
 
+#[derive(Debug, Clone, Copy)]
 pub struct GraphicsManager;
 
 impl GraphicsManager {
