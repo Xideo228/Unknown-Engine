@@ -1,4 +1,8 @@
-use std::ptr::{null, null_mut};
+use std::{
+    ptr::{
+        null, null_mut
+    }, sync::Arc
+};
 use crate::{
     logger::*,
     EngineSettings,
@@ -56,9 +60,12 @@ impl Platform for Win32Platform {
                 log(LevelOfLog::Critical, "Failed to get DC for graphics".to_string());
             }
 
-            ShowWindow(hwnd, SW_SHOW);
-
             let window = Window::new(hwnd, hdc, true);
+
+            let state_ptr = Box::into_raw(Box::new(window.clone())) as isize;
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, state_ptr);
+
+            ShowWindow(window.hwnd, SW_SHOW);
             window.states.set_focus(GetFocus() == hwnd);
 
             window
@@ -82,15 +89,7 @@ impl EventPump for Window {
                         self.states.set_active(false);
                     }
 
-                    WM_SETFOCUS => {
-                        self.states.set_focus(true);
-                    }
-
-                    WM_KILLFOCUS => {
-                        self.states.set_focus(false);
-                    }
-
-                     _ => {}
+                    _ => {}
                 }
 
                 TranslateMessage(&msg);

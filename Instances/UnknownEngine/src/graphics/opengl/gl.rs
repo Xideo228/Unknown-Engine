@@ -251,34 +251,31 @@ impl GraphicsBackend for GL {
         use_shader(&self, program);
     }*/
 
-    /*fn create_shader(&mut self, vertex_source: &str, fragment_source: &str) -> Result<Shaders, String> {
-        
+    fn create_shader(&mut self, vertex_source: &str, fragment_source: &str) -> Result<Shader, String> {
+        let shader = Shader::new(ShaderId(5));
+
+        shader.add_stage(vertex_source, ShaderStage::Vertex);
+        shader.add_stage(fragment_source, ShaderStage::Fragment);
 
         let program = create_shader_program(&self, &vertex_source, &fragment_source)?;
+        log(LevelOfLog::Info, format!("{}", program));
+        shader.set_stage_program(ShaderHandle::new(program));
 
-        let handle = self.shaders;
-
-        self.shaders.insert(handle.id(), GLShaderProgram::new(program));
-
-        Ok(handle)
+        Ok(shader)
     }
     
-    fn destroy_shader(&mut self, handle: Shaders) {
-        let Some(shader) = self.shaders.remove(&handle.id()) else { return; };
-
-        unsafe { (self.functions.delete_shader)(shader.id()); }
+    fn destroy_shader(&mut self, handle: &Shader) {
+        let program = handle.get_program()
+            .expect("Failed to load program").handle();
+        unsafe { (self.functions.delete_shader)(program); }
     }
 
-    fn use_shader(&mut self, handle: Shaders) {
-        let Some(shader) = self.shaders.get(&handle.id()) else {
-            log(LevelOfLog::Error, format!("Shader handle not found"));
-            return;
-        };
-
-        let program = shader.id();
+    fn use_shader(&mut self, handle: &Shader) {
+        let program = handle.get_program()
+            .expect("Failed to load program").handle();
 
         use_shader(&self, program);
-    } */
+    }
 
     fn create_mesh(&mut self, data: &MeshData) -> Result<MeshHandle, String> {
         let vertex_count = i32::try_from(data.vertex_count()).map_err(|_| "Too many vertices".to_string())?;

@@ -1,4 +1,9 @@
-use std::collections::HashMap;
+use std::{
+    collections::HashMap,
+    sync::{
+        Arc, Mutex
+    }
+};
 use crate::graphics::GraphicsBackend;
 
 use super::{
@@ -11,8 +16,6 @@ use super::{
 };
 
 pub struct GraphicsFactory {
-    graphics: 
-
     shaders: HashMap<ShaderId, Shader>,
     next_shader_id: u64,
 
@@ -20,8 +23,8 @@ pub struct GraphicsFactory {
     next_mesh_id: u64
 }
 
-impl<'a> GraphicsFactory<'a> {
-    pub fn new(graphics: &'a Box<dyn GraphicsBackend>) -> Self {
+impl GraphicsFactory {
+    pub fn new() -> Self {
         Self {
             shaders: HashMap::new(),
             next_shader_id: 1,
@@ -41,7 +44,7 @@ impl<'a> GraphicsFactory<'a> {
         shader
     }
 
-    pub fn mesh(&mut self) -> MeshData {
+    pub fn mesh(&mut self, graphics: &mut dyn GraphicsBackend) -> MeshHandle {
         let vertices = vec![
             -0.5, -0.5, 0.0, 1.0, 0.0, 0.0,
              0.5, -0.5, 0.0, 0.0, 1.0, 0.0,
@@ -59,10 +62,10 @@ impl<'a> GraphicsFactory<'a> {
             VertexAttribute::new(3)
         ]);
 
-        MeshData::new(vertices, Some(indices), layout)
+        let mesh_data = MeshData::new(vertices, Some(indices), layout)
             .expect("Failed to create mesh data");
 
-        
+        return graphics.create_mesh(&mesh_data).expect("Failed to create mesh");
     }
 
     pub fn get_shader(&self, id: ShaderId) -> Option<Shader> { self.shaders.get(&id).cloned() }

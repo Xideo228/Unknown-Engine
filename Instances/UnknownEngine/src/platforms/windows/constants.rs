@@ -3,6 +3,7 @@ use crate::platforms::types::{DWORD, UINT};
 pub const WS_OVERLAPPEDWINDOW: DWORD = 0x00CF0000;
 pub const CW_USERDEFAULT: i32 = 0x80000000u32 as i32;
 pub const SW_SHOW: i32 = 5;
+pub const GWLP_USERDATA: i32 = -21;
 
 pub const WM_DESTROY: UINT = 0x0002;
 pub const WM_SETFOCUS: UINT = 0x0007;

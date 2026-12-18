@@ -15,4 +15,6 @@ unsafe extern "system" {
     pub fn GetFocus() -> HWND;
     pub fn PostQuitMessage(exit_code: i32);
     pub fn GetDC(hwnd: HWND) -> HDC;
+    pub fn SetWindowLongPtrW(hwnd: HWND, index: i32, new_long: isize) -> isize;
+    pub fn GetWindowLongPtrW(hwnd: HWND, index: i32) -> isize;
 }

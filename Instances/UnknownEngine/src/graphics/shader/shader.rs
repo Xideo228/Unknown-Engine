@@ -35,7 +35,7 @@ use std::sync::{
 use super::property::{
     ShaderError, ShaderSource,
     ShaderState, ShaderStateSource,
-    ShaderStage
+    ShaderStage, ShaderHandle
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -76,6 +76,22 @@ impl Shader {
         };
 
         Ok(())
+    }
+
+    pub(crate) fn set_stage_program(&self, program: ShaderHandle) -> Result<(), ShaderError> {
+        let mut data = self.data.lock()
+            .map_err(|_| ShaderError::LockError)?;
+
+        data.program = Some(program);
+
+        return Ok(());
+    }
+
+    pub(crate) fn get_program(&self) -> Result<ShaderHandle, ShaderError> {
+        let data = self.data.lock()
+            .map_err(|_| ShaderError::LockError)?;
+
+        return Ok(data.program.unwrap());
     }
 
     pub fn state(&self) -> Result<ShaderState, ShaderError> {

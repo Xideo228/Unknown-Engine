@@ -5,7 +5,7 @@ use super::{
     mesh_error::MeshError
 };
 
-#[derive(Debug)]
+#[derive(Clone)]
 pub struct MeshData {
     vertices: Vec<f32>,
     indices: Option<Vec<u32>>,

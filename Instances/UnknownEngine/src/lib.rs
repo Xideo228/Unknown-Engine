@@ -14,3 +14,4 @@ pub use error::EngineError;
 pub use engine::Engine;
 
 pub mod logger;
+pub mod scene;
