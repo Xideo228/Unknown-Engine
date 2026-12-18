@@ -1,5 +1,5 @@
 pub trait Component {
-    fn initialize();
-    fn update();
-    fn render();
+    fn initialize(&mut self);
+    fn update(&self);
+    fn render(&self);
 }
