@@ -1,38 +1,47 @@
-#[cfg(target_os = "android")]
-use crate::platforms::android::{context, platform::{self, AndroidPlatform}};
-
-#[cfg(target_os = "android")]
-use super::android::context::PlatformContext;
-
-#[cfg(target_os = "windows")]
-use crate::platforms::windows::Win32Platform;
+use std::collections::HashMap;
 
 use crate::{
-    logger::*,
     EngineSettings,
     platforms::{
-        Window,
+        Window, WindowId,
         platform::Platform,
+        windows::Win32Platform
     }
 };
 
-pub struct WindowManager;
+pub struct WindowManager {
+    windows: HashMap<WindowId, Window>,
+    primary: Option<WindowId>,
+    next_id: u64
+}
 
 impl WindowManager {
-    pub fn create(settings: EngineSettings) -> Window {
-        #[cfg(target_os = "windows")]
-        {
-            let mut platform = Win32Platform::new();
-            return platform.create_surface(settings);
+    pub fn new() -> Self {
+        Self {
+            windows: HashMap::new(),
+            primary: None,
+            next_id: 1
         }
+    }
 
-        #[cfg(target_os = "android")]
-        {
-            let mut platform = AndroidPlatform::new();
-            return platform.create_surface(settings)
-        }
-        
-        #[cfg(not(any(target_os = "windows", target_os = "android")))]
-        log(LevelOfLog::Critical, "Your os is not supported, yet.".to_string());
+    pub fn create(&mut self, settings: EngineSettings) -> WindowId {
+        let mut platform = Win32Platform::new();
+        let id = WindowId::new(self.next_id);
+        self.next_id += 1;
+        self.windows.insert(id, platform.create_surface(settings));
+        return id;
+    }
+
+    pub fn set_primary(&mut self, win: WindowId) {
+        assert!(self.windows.contains_key(&win), "Window id is invalid");
+        self.primary = Some(win);
+    }
+
+    pub fn get_primary(&self) -> Option<&Window> {
+        self.primary.and_then(|id| self.windows.get(&id))
+    }
+
+    pub fn get_mut_primary(&mut self) -> Option<&mut Window> {
+        self.primary.and_then(|id| self.windows.get_mut(&id))
     }
 }

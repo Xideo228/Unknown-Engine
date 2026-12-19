@@ -1,6 +1,7 @@
 mod manager;
 mod platform;
 mod time;
+mod ids;
 
 mod window;
 
@@ -19,6 +20,7 @@ pub mod android;
 pub(crate) mod types;
 
 pub(crate) use platform::Platform;
+pub(crate) use ids::WindowId;
 
 pub use manager::WindowManager;
 pub use platform::EventPump;

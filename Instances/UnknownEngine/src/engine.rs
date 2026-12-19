@@ -11,7 +11,7 @@ use std::{os::raw, sync::{
 }};
 
 pub struct Engine {
-    pub window: Window,
+    pub window: WindowManager,
     pub renderer: Box<dyn GraphicsBackend>,
     pub graphics: GraphicsFactory,
     pub scene: SceneManager,
@@ -21,7 +21,7 @@ pub struct Engine {
 
 impl Engine {
     pub fn new(config: EngineSettings) -> Result<Self, EngineError> {
-        let window = WindowManager::create(config);
+        let window = WindowManager::new();
         let renderer = GraphicsManager::create(GraphicsAPI::OpenGL, &window);
         let graphics = GraphicsFactory::new();
         let scene = SceneManager::new();
